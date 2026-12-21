@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<base target="_top">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1E293B">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>if (!(window.google && google.script)) { document.write('<script src="config.js"><\/script>'); }</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:#F1F5F9;color:#1E293B;font-size:15px}
+  header{background:#1E293B;color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center}
+  header h1{margin:0;font-size:22px;flex:1}
+  header .u{font-size:13px;color:#94A3B8;text-align:right}
+  header button{height:40px;padding:0 12px;border-radius:10px;border:0;background:#334155;color:#fff;font:inherit;font-size:13px}
+  nav{display:flex;background:#fff;border-bottom:1px solid #E2E8F0;position:sticky;top:0;z-index:2;overflow-x:auto}
+  nav button{flex:1 0 auto;padding:14px 12px !important;border:0;background:none;padding:14px 4px;font:inherit;font-size:14px;white-space:nowrap;color:#64748B;border-bottom:3px solid transparent}
+  nav button.on{color:#2563EB;border-color:#2563EB;font-weight:600}
+  section{display:none;padding:16px;max-width:720px;margin:0 auto}
+  section.on{display:block}
+  label{display:block;font-size:13px;color:#475569;margin:12px 0 4px}
+  input,select{width:100%;height:46px;border:1px solid #CBD5E1;border-radius:10px;padding:0 12px;font:inherit;background:#fff}
+  .big{font-size:22px;font-weight:700;text-align:center;letter-spacing:1px}
+  .qty{height:64px;font-size:30px;font-weight:700;text-align:center}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .codeRow{display:grid;grid-template-columns:1fr 64px;gap:8px}
+  .scan{height:46px;border:0;border-radius:10px;background:#1E293B;color:#fff;display:flex;align-items:center;justify-content:center}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:#E2E8F0;border-radius:10px;padding:4px}
+  .seg button{height:42px;border:0;border-radius:8px;background:none;font:inherit;font-weight:600;color:#475569}
+  .seg button.on{background:#fff;color:#2563EB}
+  .card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px;margin-top:12px}
+  .btn{width:100%;height:52px;border:0;border-radius:12px;background:#2563EB;color:#fff;font:inherit;font-size:17px;font-weight:600;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn.sec{background:#fff;color:#1E293B;border:1px solid #CBD5E1}
+  .btn.dark{background:#1E293B}
+  .btn:disabled{opacity:.5}
+  .item{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px;margin-top:10px}
+  .item .raw{font-size:12px;color:#64748B;margin-bottom:6px}
+  .item .grid{display:grid;grid-template-columns:1fr 1fr 1fr 44px;gap:6px}
+  .item .grid input[data-f=prod]{grid-column:1/-1}
+  .item .del{height:46px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;font-size:20px}
+  .tag{font-size:12px;padding:2px 8px;border-radius:10px;margin-top:6px;display:inline-block}
+  .ok{background:#DCFCE7;color:#166534}.new{background:#FFEDD5;color:#9A3412}
+  .prod{display:flex;justify-content:space-between;gap:10px;padding:12px;background:#fff;border-bottom:1px solid #E2E8F0}
+  .prod .c{color:#2563EB;font-weight:700;min-width:48px}
+  .low{color:#B91C1C;font-weight:700}
+  .muted{color:#64748B;font-size:13px}
+  .cl{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin-top:8px}
+  .cl .top{display:flex;justify-content:space-between;gap:8px}
+  .cl .ctl{display:grid;grid-template-columns:1fr 100px 44px;gap:8px;align-items:center;margin-top:8px}
+  .cl input{height:44px;font-size:18px;font-weight:700;text-align:center}
+  .cl .del{height:44px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;font-size:20px}
+  .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-size:18px}
+  .total b{font-size:30px}
+  .pay{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+  .pay button{height:46px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;font:inherit;font-weight:600}
+  .pay button.on{background:#1E293B;color:#fff;border-color:#1E293B}
+  .pp{height:36px;padding:0 12px;border-radius:18px;border:1px solid #CBD5E1;background:#fff;font:inherit;font-size:14px}
+  .rp{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin-top:8px}
+  .rp button{height:44px;padding:0 14px;border:0;border-radius:10px;background:#1E293B;color:#fff;font:inherit;font-weight:600;white-space:nowrap}
+  .ptab{width:100%;border-collapse:separate;border-spacing:0;background:#fff;font-size:14px}
+  .ptab th{text-align:left;font-weight:600;color:#475569;font-size:13px;background:#F8FAFC;padding:10px 12px;border-bottom:1px solid #E2E8F0;position:sticky;top:0}
+  .ptab td{padding:10px 12px;border-bottom:1px solid #E2E8F0}
+  .ptab .n{text-align:right;white-space:nowrap}
+  .ptab tr.lowr td{background:#FEF2F2}
+  header h1 .sub{display:none;font-size:12px;font-weight:400;color:#94A3B8;margin-top:-2px;margin-left:34px}
+  .ni{width:18px;height:18px;display:none;flex:0 0 auto}
+  .ptitle{display:none;margin:0 0 16px;font-size:24px;grid-column:1/-1;align-items:center;gap:12px}
+  .pill{font-size:13px;font-weight:600;background:#DCFCE7;color:#166534;border-radius:14px;padding:4px 10px}
+  .btn.blue{background:#0EA5E9}.btn.navy{background:#1E40AF}
+  .sbar{display:grid;grid-template-columns:1fr 110px;gap:8px}
+  .sbar #sscan{grid-column:1/-1;margin:0;order:-1}
+  .cartbox{margin-top:12px}
+  .cbh{display:none}
+  .cl .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+  .badge{font-size:13px;background:#DCFCE7;color:#166534;border-radius:8px;padding:4px 8px;white-space:nowrap}
+  .badge.over{background:#FEE2E2;color:#991B1B}
+  .step{display:inline-grid;grid-template-columns:40px 64px 40px;border:1px solid #CBD5E1;border-radius:10px;overflow:hidden;background:#fff}
+  .step button{border:0;background:#F1F5F9;font-size:20px;color:#334155;height:40px}
+  .step input{border:0;border-radius:0;height:40px;text-align:center;font-weight:700;font-size:16px;padding:0 4px}
+  .lsum{font-weight:700;min-width:80px;text-align:right}
+  .chk .chkh,.chk .sumrow,.chk .totbox{display:none}
+  .plabel{font-weight:600;margin:14px 0 0}
+  .pay{grid-template-columns:repeat(3,1fr)}
+  .pay button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:20px;height:44px;font-size:14px}
+  .pay button svg{width:18px;height:18px}
+  .pay button.on{background:#EFF6FF;color:#1E40AF;border:2px solid #2563EB}
+  .paybar{position:sticky;bottom:0;z-index:3;background:#fff;margin:14px -16px 0;padding:12px 16px;border-top:1px solid #E2E8F0;box-shadow:0 -4px 12px rgba(15,23,42,.06)}
+  .paybar .pbt{display:flex;justify-content:space-between;align-items:baseline;color:#475569}
+  .paybar .pbt b{font-size:26px;color:#0F172A}
+  .paybar .btn{margin-top:8px}
+  .d-only{display:none}
+  .ctab{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+  .ctab th{text-align:left;font-weight:600;color:#64748B;font-size:13px;padding:10px 12px;border-bottom:1px solid #E2E8F0;background:#F8FAFC}
+  .ctab td{padding:10px 12px;border-bottom:1px solid #E2E8F0;vertical-align:middle}
+  .ctab .n{text-align:right;white-space:nowrap}
+  .trash{border:0;background:none;color:#94A3B8;width:40px;height:40px;border-radius:8px}
+  .trash:hover{background:#FEE2E2;color:#B91C1C}
+  .pk{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px dashed #94A3B8;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:14px}
+  .pk button{height:36px;border:1px solid #CBD5E1;background:#fff;border-radius:8px;padding:0 10px;font:inherit}
+  #install{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}
+  .instbox{background:#fff;border-radius:16px;padding:20px;max-width:440px;width:100%;max-height:90vh;overflow:auto}
+  .instbox ol{margin:6px 0 14px;padding-left:20px;line-height:1.6}
+  .pbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .pbar .btn{width:auto;height:40px;margin:0;padding:0 14px;font-size:14px}
+  .btn.danger{background:#DC2626}
+  .chkb{width:20px !important;height:20px !important;margin:0}
+  @media (pointer: coarse){#f9{display:none}}
+  /* Планшет */
+  @media (min-width:760px){
+    section{max-width:1000px;padding:20px 24px}
+    #sale.on{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;align-content:start}
+    .ptitle{display:flex}
+    .sbar{grid-template-columns:1fr 130px auto;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px}
+    .sbar #sscan{grid-column:auto;order:0;height:46px;padding:0 16px;width:auto}
+    .cartbox{background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden}
+    .cbh{display:block;padding:14px 16px;border-bottom:1px solid #E2E8F0;font-size:17px}
+    .cartbox #cart>.muted{padding:16px !important}
+    .chk{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:16px}
+    .chk .chkh{display:block;font-size:18px;font-weight:700;padding-bottom:12px;margin:-16px -16px 12px;padding:14px 16px;border-bottom:1px solid #E2E8F0}
+    .chk .sumrow{display:flex;justify-content:space-between;color:#475569}
+    .chk .totbox{display:flex;justify-content:space-between;align-items:center;background:#F1F5F9;border-radius:10px;padding:14px;margin-top:12px;font-weight:600}
+    .chk .totbox b{font-size:28px}
+    .pay{grid-template-columns:repeat(3,1fr)}
+    .pay button{flex-direction:column;height:64px;border-radius:12px;gap:4px}
+    .pay button svg{width:22px;height:22px}
+    .paybar{position:static;margin:14px 0 0;padding:0;border:0;box-shadow:none}
+    .paybar .pbt{display:none}
+    .d-only{display:inline}.m-only{display:none}
+    #sday{margin-top:12px !important}
+    #sale .saleR,#prod .prodR{position:sticky;top:64px}
+    #prod .prodR{position:static;margin-top:8px}
+    #sale .saleR .total{margin-top:0}
+    #prod .prodR h3{margin-top:0 !important}
+    #replist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    #replist .rp{margin-top:0}
+    #mov.on,#inv.on,#ret.on,#photo.on{max-width:680px}
+  }
+  /* Компьютер: меню слева */
+  @media (min-width:1000px){
+    #app{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+    #app>header{grid-column:1;grid-row:1;flex-direction:column;align-items:stretch;gap:14px;padding:20px 16px 16px;border-bottom:1px solid #334155}
+    #app>header .u{text-align:left;order:2;font-size:15px;color:#fff;background:#334155;border-radius:10px;padding:10px 12px}
+    #app>header .u #urole{color:#94A3B8;font-size:13px}
+    #app>header #lout{order:3;height:36px}
+    #app>nav{grid-column:1;grid-row:2;flex-direction:column;align-self:stretch;background:#1E293B;border:0;padding:12px 10px;overflow:visible;gap:2px}
+    #app>nav button{flex:0 0 auto;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 14px !important;border:0;border-radius:8px;font-size:15px;color:#CBD5E1}
+    #app>nav button:hover{background:#334155;color:#fff}
+    #app>nav button.on{background:#2563EB;color:#fff;font-weight:600}
+    .ni{display:block}
+    header h1 .sub{display:block}
+    #app>section{grid-column:2;grid-row:1/span 2;max-width:1280px;width:100%;margin:0;padding:24px 28px}
+    #sale.on{grid-template-columns:minmax(0,1fr) 360px}
+    #prod.on{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;align-content:start}
+    #sale .saleR,#prod .prodR{position:sticky;top:16px;margin-top:0}
+    #mov.on,#inv.on,#ret.on,#photo.on{max-width:720px}
+  }
+  #toast{position:fixed;left:16px;right:16px;bottom:20px;padding:14px;border-radius:12px;background:#1E293B;color:#fff;display:none;z-index:30;text-align:center}
+  #toast.bad{background:#B91C1C}
+  #login{max-width:380px;margin:60px auto;padding:24px}
+  #scanner{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column;padding:16px;gap:12px}
+  #reader{width:100%;flex:1;background:#111;border-radius:12px;overflow:hidden}
+  #labels{display:none}
+  .lab{display:inline-flex;flex-direction:column;align-items:center;width:48mm;height:36mm;border:1px dashed #999;padding:2mm;margin:1mm;vertical-align:top;font-size:9pt;text-align:center;overflow:hidden;page-break-inside:avoid}
+  .lab b{font-size:14pt}
+  @media print{
+    body{background:#fff}
+    body>*{display:none!important}
+    #labels{display:block!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- Вход -->
+<div id="login">
+  <h1 style="margin:0 0 8px">СтройМаркет</h1>
+  <p class="muted">Вход для сотрудников магазина</p>
+  <label for="lname">Логин</label><input id="lname" autocomplete="username" autocapitalize="none">
+  <label for="lpass">Пароль</label><input id="lpass" type="password" autocomplete="current-password">
+  <button class="btn" id="lgo">Войти</button>
+  <button class="btn sec" id="inst2">Установить на телефон</button>
+</div>
+
+<div id="app" style="display:none">
+<header>
+  <h1><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2" style="vertical-align:-5px;margin-right:8px"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>СтройМаркет<small class="sub">Склад и касса</small></h1>
+  <div class="u"><span id="uname"></span><br><span id="urole"></span></div>
+  <button id="inst" aria-label="Установить на телефон" title="Установить на телефон"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-4px"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span class="d-only"> Установить</span></button>
+  <button id="lout">Выйти</button>
+</header>
+<nav>
+  <button data-t="sale" class="on"><svg class="ni" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6h15l-2 9H8L6 3H3"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>Продажа</button>
+  <button data-t="mov" id="navMov"><svg class="ni" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h12v10H3z"/><path d="M15 10h4l2 3v4h-6"/><circle cx="7" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/></svg><span id="navMovT">Приход</span></button>
+  <button data-t="ret" class="staff"><svg class="ni" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>Возврат</button>
+  <button data-t="inv" class="staff"><svg class="ni" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5h6M9 3h6v4H9z"/><path d="M6 5H5v16h14V5h-1"/><path d="M9 14l2 2 4-4"/></svg>Переучёт</button>
+  <button data-t="photo" class="staff"><svg class="ni" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>По фото</button>
+  <button data-t="prod"><svg class="ni" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Товары</button>
+  <button data-t="rep"><svg class="ni" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M11 20V4M17 20v-7M3 20h18"/></svg>Отчёты</button>
+</nav>
+
+<datalist id="dl"></datalist>
+<datalist id="cats"></datalist>
+
+<!-- Продажа -->
+<section id="sale" class="on">
+  <h2 class="ptitle">Продажа <span class="pill">Онлайн</span></h2>
+  <div class="saleL">
+    <div class="sbar">
+      <input id="ssearch" list="dl" placeholder="Поиск товара по названию или коду…" aria-label="Поиск по названию" autocomplete="off">
+      <input id="scode" class="big" inputmode="numeric" placeholder="Код" aria-label="Код или штрихкод, затем Enter" enterkeyhint="done" autocomplete="off">
+      <button class="btn blue" id="sscan"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"></path></svg><span>Сканировать</span></button>
+    </div>
+    <div class="cartbox"><div class="cbh"><b>Корзина</b> <span id="ccount" class="muted"></span></div><div id="cart"></div></div>
+    <div id="parked"></div>
+  </div>
+  <div class="saleR">
+    <div class="chk">
+      <div class="chkh">Новый чек</div>
+      <div class="sumrow"><span>Сумма товаров</span><b id="ssum">0 ₸</b></div>
+      <div class="totbox"><span>ИТОГО К ОПЛАТЕ</span><b id="stotal">0 ₸</b></div>
+      <div class="plabel">Способ оплаты</div>
+      <div class="pay" id="spay">
+        <button data-p="Наличные"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Наличные</button>
+        <button data-p="Карта"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Карта</button>
+        <button data-p="Kaspi"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg>Kaspi QR</button>
+      </div>
+      <div id="cashBox" class="row2" style="display:none">
+        <div><label for="sgot">Получено, ₸</label><input id="sgot" type="number" inputmode="numeric" min="0" step="any"></div>
+        <div><label for="schange">Сдача, ₸</label><input id="schange" readonly tabindex="-1"></div>
+      </div>
+      <div class="paybar">
+        <div class="pbt"><span id="pbcount">Итого</span><b id="pbtotal">0 ₸</b></div>
+        <button class="btn navy" id="sgo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span class="d-only">Провести продажу <small id="f9">F9</small></span><span class="m-only">Оплатить <span id="sgoSum">0 ₸</span></span></button>
+      </div>
+      <div class="row2" style="margin-top:8px">
+        <button class="btn sec" id="spark" style="margin:0">Отложить чек</button>
+        <button class="btn sec" id="sclear" style="margin:0">Очистить</button>
+      </div>
+    </div>
+    <div class="card" id="sday"></div>
+  </div>
+</section>
+
+<!-- Приход / расход -->
+<section id="mov">
+  <h2 class="ptitle"><span id="movTitle">Приход</span></h2>
+  <div class="seg staff" id="segBox"><button id="tIn" class="on">Приход</button><button id="tOut">Списание</button></div>
+  <button class="btn dark" id="mscan">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"></path></svg>
+    Сканировать QR / штрихкод</button>
+  <label for="mcode">…или код товара</label>
+  <input id="mcode" class="big" inputmode="numeric" placeholder="1001" autocomplete="off">
+  <label for="msearch">…или поиск по названию</label>
+  <input id="msearch" list="dl" placeholder="Начните вводить название" autocomplete="off">
+  <div id="mcard" class="card muted">Отсканируйте код или выберите товар</div>
+  <label for="mqty" id="mqtyL">Количество</label>
+  <input id="mqty" class="qty" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+  <label for="mprice" id="mpriceL">Цена за ед., ₸</label>
+  <input id="mprice" type="number" inputmode="decimal" min="0" step="any">
+  <div id="msellBox">
+    <label for="msell">Цена продажи за ед., ₸</label>
+    <input id="msell" type="number" inputmode="decimal" min="0" step="any">
+  </div>
+  <div id="msum" class="muted" style="margin-top:6px"></div>
+  <label for="mnote" id="mnoteL">Поставщик</label>
+  <input id="mnote">
+  <button class="btn" id="mgo">Провести приход</button>
+</section>
+
+<!-- Возврат -->
+<section id="ret">
+  <h2 class="ptitle">Возврат по чеку</h2>
+  <div class="codeRow" style="grid-template-columns:1fr 110px">
+    <input id="rcheck" class="big" inputmode="numeric" placeholder="№ чека" aria-label="Номер чека" enterkeyhint="search">
+    <button class="btn" id="rfind" style="margin:0;height:46px">Найти</button>
+  </div>
+  <div id="rinfo" class="muted" style="margin-top:10px">Введите номер чека с листа «Продажи» или из уведомления после продажи</div>
+  <div id="rlines"></div>
+  <div id="rfoot" style="display:none">
+    <div class="total"><span>Вернуть покупателю</span><b id="rtotal">0 ₸</b></div>
+    <label>Как вернули деньги</label>
+    <div class="pay" id="rpay"><button data-p="Наличные">Наличные</button><button data-p="Карта">Карта</button><button data-p="Kaspi">Kaspi</button></div>
+    <button class="btn" id="rgo">Оформить возврат</button>
+  </div>
+</section>
+
+<!-- Переучёт -->
+<section id="inv">
+  <h2 class="ptitle">Переучёт (инвентаризация)</h2>
+  <button class="btn dark" id="iscan" style="margin-top:0">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"></path></svg>
+    Сканировать товар</button>
+  <div class="codeRow" style="margin-top:10px;grid-template-columns:110px 1fr">
+    <input id="icode" class="big" inputmode="numeric" placeholder="Код" aria-label="Код товара" autocomplete="off" enterkeyhint="done">
+    <input id="isearch" list="dl" placeholder="или название" aria-label="Поиск по названию" autocomplete="off">
+  </div>
+  <div id="icard" class="card muted">Отсканируйте товар, посчитайте и введите, сколько есть на самом деле</div>
+  <label for="ifact" id="ifactL">Фактически, шт</label>
+  <input id="ifact" class="qty" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+  <div id="idiff" class="muted" style="margin-top:6px"></div>
+  <label for="ireason">Причина расхождения</label>
+  <input id="ireason" placeholder="бой, недовоз, ошибка продажи, пересчёт…">
+  <button class="btn" id="igo">Сохранить</button>
+  <div id="idone" style="margin-top:16px"></div>
+</section>
+
+<!-- По фото -->
+<section id="photo">
+  <h2 class="ptitle">Приход по фото накладной</h2>
+  <p class="muted">Сфотографируйте накладную или список: одна строка — один товар, например «Цемент М500 20 меш 2750». Проверьте распознанное и нажмите «Внести приход».</p>
+  <label for="pfile" class="btn sec" style="color:#1E293B;font-size:16px;margin:0;text-align:center">Сфотографировать или выбрать фото</label>
+  <input id="pfile" type="file" accept="image/*" capture="environment" style="display:none">
+  <div id="pstatus" class="muted" style="margin-top:10px"></div>
+  <div id="prows"></div>
+  <div id="pfoot" style="display:none">
+    <label for="psup">Поставщик</label><input id="psup">
+    <button class="btn sec" id="padd">+ Добавить строку</button>
+    <button class="btn" id="psave">Внести приход</button>
+  </div>
+</section>
+
+<!-- Товары -->
+<section id="prod">
+  <h2 class="ptitle">Товары</h2>
+  <div class="prodL">
+  <input id="qs" placeholder="Поиск: код, название, штрихкод" autocomplete="off">
+  <button class="btn sec staff" id="plab" style="margin-top:10px">Печать QR-этикеток (найденные товары)</button>
+  <div class="pbar staff" id="pbarSel"><span class="muted" id="selInfo">Отметьте ненужные товары, чтобы удалить их</span>
+    <button class="btn sec" id="selAll">Отметить найденные</button>
+    <button class="btn danger" id="selDel" disabled>Удалить отмеченные</button></div>
+  <div id="plist" style="margin-top:10px;border-radius:12px;overflow:hidden"></div>
+  </div>
+  <div class="staff prodR">
+    <h3 style="margin:24px 0 0">Новый товар</h3>
+    <label for="nname">Название</label><input id="nname">
+    <div class="row2">
+      <div><label for="ncat">Категория</label><input id="ncat" list="cats"></div>
+      <div><label for="nunit">Ед. изм.</label>
+        <select id="nunit"><option>шт</option><option>меш</option><option>кг</option><option>т</option><option>м</option><option>м²</option><option>м³</option><option>л</option><option>уп</option><option>рул</option><option>ведро</option><option>лист</option><option>компл</option></select></div>
+    </div>
+    <div class="row2">
+      <div><label for="nbuy">Цена закупки</label><input id="nbuy" type="number" inputmode="decimal" step="any"></div>
+      <div><label for="nsell">Цена продажи</label><input id="nsell" type="number" inputmode="decimal" step="any"></div>
+    </div>
+    <div class="row2">
+      <div><label for="nstock">Начальный остаток</label><input id="nstock" type="number" inputmode="decimal" step="any"></div>
+      <div><label for="nmin">Мин. остаток</label><input id="nmin" type="number" inputmode="decimal" step="any"></div>
+    </div>
+    <label for="nbar">Заводской штрихкод (если есть)</label>
+    <div class="codeRow"><input id="nbar" inputmode="numeric"><button class="scan" id="nscan" aria-label="Сканировать штрихкод">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"></path></svg></button></div>
+    <button class="btn" id="ngo">Создать товар</button>
+  </div>
+</section>
+
+<!-- Отчёты -->
+<section id="rep">
+  <h2 class="ptitle">Отчёты</h2>
+  <p class="muted" style="margin-top:0">Файлы скачиваются в Excel (.xlsx). Период нужен для продаж, движений, возвратов, переучёта и журнала.</p>
+  <div class="row2">
+    <div><label for="dfrom">С</label><input id="dfrom" type="date"></div>
+    <div><label for="dto">По</label><input id="dto" type="date"></div>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+    <button class="pp" data-per="today">Сегодня</button><button class="pp" data-per="week">7 дней</button><button class="pp" data-per="month">Этот месяц</button><button class="pp" data-per="prev">Прошлый месяц</button>
+  </div>
+  <div id="replist" style="margin-top:12px"></div>
+</section>
+</div>
+
+<!-- Сканер -->
+<div id="scanner">
+  <div style="color:#fff;font-weight:600">Наведите камеру на QR-код или штрихкод</div>
+  <div id="reader"></div>
+  <label for="sfile" class="btn sec" style="margin:0;color:#1E293B;font-size:15px;text-align:center">Камера не открылась? Сфотографируйте код</label>
+  <input id="sfile" type="file" accept="image/*" capture="environment" style="display:none">
+  <button class="btn" id="sclose" style="margin:0;background:#334155">Закрыть</button>
+</div>
+
+<div id="labels"></div>
+<div id="install" role="dialog" aria-modal="true" aria-labelledby="instT" style="display:none">
+  <div class="instbox">
+    <h2 id="instT" style="margin:0 0 4px">Установить на телефон</h2>
+    <p class="muted" style="margin:0 0 12px">Приложение появится на главном экране отдельной иконкой и будет открываться без адресной строки.</p>
+    <b>Android (Chrome)</b>
+    <ol><li>Откройте ссылку приложения в <b>Chrome</b>.</li><li>Нажмите <b>⋮</b> вверху справа.</li><li>Выберите <b>«Добавить на главный экран»</b> или <b>«Установить приложение»</b>.</li><li>Нажмите <b>«Добавить»</b>.</li></ol>
+    <b>iPhone (Safari)</b>
+    <ol><li>Откройте ссылку в <b>Safari</b>.</li><li>Нажмите <b>«Поделиться»</b> (квадрат со стрелкой вверх).</li><li>Выберите <b>«На экран „Домой“»</b> → <b>«Добавить»</b>.</li></ol>
+    <p class="muted">Вход сохраняется на 30 дней, вводить пароль каждый раз не нужно.</p>
+    <button class="btn" id="instClose">Понятно</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+let P = [], byCode = {}, byBar = {}, byLabel = {}, cur = null, type = 'Приход', rows = [], U = null, TOKEN = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const label = p => p.code + ' — ' + p.name;
+const findP = v => { v = String(v || '').trim(); return byCode[v] || byBar[v] || byLabel[v] || null; };
+const isStaff = () => U && (U.role === 'админ' || U.role === 'кладовщик');
+const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+                set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+
+// ID операции: защищает от двойного проведения при повторном нажатии или потере связи
+const newOp = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+let movOp = newOp(), photoOp = newOp(), retOp = newOp(), invOp = newOp(), saleOp = null;
+
+// Связь с сервером: внутри Google Apps Script — google.script.run, на GitHub Pages — запрос к API (адрес в config.js)
+const IN_GAS = !!(window.google && google.script && google.script.run);
+function rpc(fn, ...a) {
+  if (IN_GAS) return new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+  if (!window.API_URL) return Promise.reject(new Error('Не указан адрес API в config.js'));
+  return fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args: a }) })
+    .then(r => r.json(), () => { throw new Error('Нет связи с сервером. Проверьте интернет'); })
+    .then(r => { if (!r || !r.ok) throw new Error(r && r.error || 'Ошибка сервера'); return r.result; });
+}
+// Все вызовы идут с токеном; при истёкшей сессии — снова экран входа
+function call(fn, ...a) {
+  return rpc(fn, TOKEN, ...a).catch(e => { if (/Войдите заново/.test(e.message)) showLogin(); throw e; });
+}
+function toast(msg, bad) {
+  const t = $('toast'); t.textContent = msg; t.className = bad ? 'bad' : ''; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', bad ? 5000 : 2500);
+}
+
+// ---------- Вход ----------
+function showLogin() { TOKEN = ''; U = null; store.set('tok', ''); $('app').style.display = 'none'; $('login').style.display = 'block'; }
+function showApp() {
+  $('login').style.display = 'none'; $('app').style.display = '';
+  $('uname').textContent = U.name; $('urole').textContent = U.role;
+  document.querySelectorAll('.staff').forEach(el => el.style.display = isStaff() ? '' : 'none');
+  $('navMovT').textContent = isStaff() ? 'Приход' : 'Списание';
+  renderReports(); renderParked();
+  $('movTitle').textContent = isStaff() ? 'Приход и списание' : 'Списание';
+  setType(isStaff() ? 'Приход' : 'Расход');
+  load().then(() => { renderCart(); loadDay(); checkPending(); }).catch(e => toast(e.message, 1));
+}
+$('lgo').onclick = () => {
+  $('lgo').disabled = true;
+  rpc('login', $('lname').value, $('lpass').value).then(r => {
+    $('lgo').disabled = false; $('lpass').value = '';
+    TOKEN = r.token; U = r; store.set('tok', TOKEN); showApp();
+  }).catch(e => { $('lgo').disabled = false; toast(e.message, 1); });
+};
+$('lpass').onkeydown = e => { if (e.key === 'Enter') $('lgo').click(); };
+const showInstall = () => { $('install').style.display = 'flex'; $('instClose').focus(); };
+$('inst').onclick = showInstall; $('inst2').onclick = showInstall;
+$('instClose').onclick = () => { $('install').style.display = 'none'; };
+$('install').onclick = e => { if (e.target.id === 'install') $('install').style.display = 'none'; };
+$('lout').onclick = () => { rpc('logout', TOKEN).catch(() => {}); showLogin(); };
+
+if (!IN_GAS && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+TOKEN = store.get('tok');
+if (TOKEN) call('me').then(u => { U = u; showApp(); }).catch(() => showLogin()); else showLogin();
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button, section').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); $(b.dataset.t).classList.add('on');
+  if (b.dataset.t === 'sale' && U) { loadDay(); if (fineMouse()) $('scode').focus(); }
+});
+
+async function load() {
+  P = await call('getProducts');
+  byCode = {}; byBar = {}; byLabel = {};
+  P.forEach(p => { byCode[p.code] = p; if (p.barcode) byBar[p.barcode] = p; byLabel[label(p)] = p; });
+  $('dl').innerHTML = P.filter(p => p.active).map(p => `<option value="${esc(label(p))}">`).join('');
+  $('cats').innerHTML = [...new Set(P.map(p => p.cat).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
+  renderList();
+  if (cur) showCard(byCode[cur.code]);
+}
+
+// ---------- Сканер QR / штрихкодов ----------
+let qr = null, onScan = null;
+// Внутри Google Apps Script живая камера запрещена — сразу открываем съёмку фото кода.
+// На GitHub Pages — живой сканер, при ошибке — тоже фото.
+function openScanner(cb) {
+  if (typeof Html5Qrcode === 'undefined') return toast('Сканер не загрузился, проверьте интернет', 1);
+  onScan = cb;
+  qr = qr || new Html5Qrcode('reader', { useBarCodeDetectorIfSupported: true });
+  if (IN_GAS) { $('sfile').click(); return; }
+  $('scanner').style.display = 'flex';
+  qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 200 } }, txt => gotCode(txt), () => {})
+    .catch(() => toast('Камера недоступна — сфотографируйте код кнопкой ниже', 1));
+}
+async function closeScanner() {
+  $('scanner').style.display = 'none';
+  try { if (qr && qr.isScanning) await qr.stop(); } catch (e) {}
+}
+async function gotCode(txt) {
+  await closeScanner();
+  if (navigator.vibrate) navigator.vibrate(80);
+  if (onScan) onScan(String(txt).trim());
+}
+$('sclose').onclick = closeScanner;
+// Распознавание кода на фото: сначала встроенный детектор телефона (быстро), потом библиотека
+async function decodePhoto(f) {
+  if ('BarcodeDetector' in window) {
+    try { const r = await new BarcodeDetector().detect(await createImageBitmap(f)); if (r.length) return r[0].rawValue; } catch (e) {}
+  }
+  return qr.scanFile(f, false);
+}
+$('sfile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  toast('Распознаю код…');
+  try { if (qr && qr.isScanning) await qr.stop(); gotCode(await decodePhoto(f)); }
+  catch (err) { toast('Код на фото не найден. Снимите ближе, ровнее и при хорошем свете', 1); }
+};
+
+$('mscan').onclick = () => openScanner(code => {
+  const p = findP(code);
+  if (!p) { $('mcode').value = code; showCard(null); return toast('Товар с кодом ' + code + ' не найден', 1); }
+  $('mcode').value = p.code; $('msearch').value = label(p); showCard(p); $('mqty').focus();
+});
+$('nscan').onclick = () => openScanner(code => { $('nbar').value = code; });
+
+
+// ---------- Продажа ----------
+let cart = [], pay = '';
+const money = n => Math.round(n).toLocaleString('ru-RU') + ' ₸';
+function addToCart(p) {
+  if (!p) return;
+  if (!p.active) return toast('«' + p.name + '» снят с продажи', 1);
+  saleOp = null;
+  let i = cart.findIndex(c => c.code === p.code);
+  if (i < 0) { cart.push({ code: p.code, qty: 1 }); i = cart.length - 1; }
+  else if (!/^(кг|т|м|м²|м³|л)$/.test(p.unit)) cart[i].qty = +(Number(cart[i].qty) + 1).toFixed(3);
+  renderCart();
+  const el = document.querySelector(`#cart input[data-c="${i}"]`);
+  if (fineMouse()) $('scode').focus(); // компьютер: курсор в поле кода — сканер-пистолет можно сразу использовать снова
+  else if (el) { el.focus(); el.select(); }
+  $('scode').value = ''; $('ssearch').value = '';
+}
+function renderCart() {
+  const n = cart.length;
+  $('ccount').textContent = n ? '· ' + n + ' поз.' : '';
+  if (!n) {
+    $('cart').innerHTML = '<div class="muted" style="padding:16px 0">Корзина пуста — отсканируйте или найдите товар</div>';
+  } else if (wide()) {
+    $('cart').innerHTML = `<table class="ctab"><thead><tr><th>Код</th><th>Товар</th><th>Наличие</th><th>Количество</th><th>Ед.</th><th class="n">Цена</th><th class="n">Сумма</th><th></th></tr></thead><tbody>` +
+      cart.map((c, i) => { const p = byCode[c.code], over = Number(c.qty) > p.stock;
+        return `<tr><td class="muted">${esc(p.code)}</td><td><b>${esc(p.name)}</b></td>
+          <td><span class="badge ${over ? 'over' : ''}">Остаток: ${p.stock} ${esc(p.unit)}</span></td>
+          <td>${stepper(c, i)}</td><td>${esc(p.unit)}</td><td class="n">${money(p.sell)}</td>
+          <td class="n lsum" data-sum="${i}">${money(p.sell * (Number(c.qty) || 0))}</td>
+          <td><button class="trash" data-x="${i}" aria-label="Убрать «${esc(p.name)}» из корзины">${TRASH}</button></td></tr>`; }).join('') + '</tbody></table>';
+  } else {
+    $('cart').innerHTML = cart.map((c, i) => { const p = byCode[c.code], over = Number(c.qty) > p.stock;
+      return `<div class="cl">
+        <div class="top"><b>${esc(p.name)}</b><b>${money(p.sell)}</b></div>
+        <div class="muted">${p.cat ? esc(p.cat) + ' · ' : ''}код ${esc(p.code)}</div>
+        <div class="meta"><span class="badge ${over ? 'over' : ''}">Остаток: ${p.stock} ${esc(p.unit)}</span>${stepper(c, i)}</div>
+        <div class="meta"><button class="trash" data-x="${i}" aria-label="Убрать «${esc(p.name)}» из корзины" style="width:auto;padding:0 6px;font-size:13px">${TRASH} убрать</button><span class="lsum" data-sum="${i}">${money(p.sell * (Number(c.qty) || 0))}</span></div>
+      </div>`; }).join('');
+  }
+  updTotal();
+}
+const TRASH = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-4px"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+function stepper(c, i) {
+  const p = byCode[c.code];
+  return `<span class="step"><button data-m="${i}" aria-label="Меньше">−</button><input type="number" inputmode="decimal" step="any" min="0" data-c="${i}" value="${esc(c.qty)}" aria-label="${esc(qtyLabel(p.unit))}"><button data-pl="${i}" aria-label="Больше">+</button></span>`;
+}
+function cartTotal() { return cart.reduce((s, c) => s + Math.round(byCode[c.code].sell * (Number(c.qty) || 0)), 0); }
+function updTotal() {
+  const t = money(cartTotal());
+  $('stotal').textContent = t; $('ssum').textContent = t; $('pbtotal').textContent = t; $('sgoSum').textContent = t;
+  $('pbcount').textContent = cart.length ? 'Итого: ' + cart.length + ' поз.' : 'Итого';
+  updChange();
+}
+function updChange() {
+  $('cashBox').style.display = pay === 'Наличные' ? '' : 'none';
+  const got = Number($('sgot').value), t = cartTotal();
+  $('schange').value = $('sgot').value === '' ? '' : got >= t ? (got - t).toLocaleString('ru-RU') : 'не хватает ' + (t - got).toLocaleString('ru-RU');
+}
+$('sgot').oninput = updChange;
+function setQty(i, q) {
+  cart[i].qty = q; saleOp = null;
+  const p = byCode[cart[i].code];
+  const inp = document.querySelector(`#cart input[data-c="${i}"]`); if (inp && Number(inp.value) !== Number(q)) inp.value = q;
+  const sum = document.querySelector(`#cart [data-sum="${i}"]`); if (sum) sum.textContent = money(p.sell * (Number(q) || 0));
+  const row = inp && (inp.closest('tr') || inp.closest('.cl')); const bd = row && row.querySelector('.badge');
+  if (bd) bd.classList.toggle('over', Number(q) > p.stock);
+  updTotal();
+}
+$('cart').oninput = e => { const i = e.target.dataset.c; if (i !== undefined) setQty(Number(i), e.target.value); };
+$('cart').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.x !== undefined) { cart.splice(Number(b.dataset.x), 1); saleOp = null; renderCart(); return; }
+  const i = b.dataset.m !== undefined ? Number(b.dataset.m) : b.dataset.pl !== undefined ? Number(b.dataset.pl) : null;
+  if (i === null) return;
+  const q = +(Math.max(0, (Number(cart[i].qty) || 0) + (b.dataset.m !== undefined ? -1 : 1))).toFixed(3);
+  if (q === 0) { cart.splice(i, 1); saleOp = null; renderCart(); } else setQty(i, q);
+};
+window.addEventListener('resize', () => { clearTimeout(window._rc); window._rc = setTimeout(renderCart, 200); });
+
+// Отложенные чеки (хранятся на этом устройстве)
+function parked() { try { return JSON.parse(store.get('parked') || '[]'); } catch (e) { return []; } }
+function renderParked() {
+  const list = parked();
+  $('parked').innerHTML = list.length ? '<div class="plabel">Отложенные чеки</div>' + list.map((p, k) =>
+    `<div class="pk"><span>${esc(p.at)} · ${p.cart.length} поз. · <b>${money(p.total)}</b></span><span><button data-back="${k}">Вернуть</button> <button data-drop="${k}" aria-label="Удалить отложенный чек">×</button></span></div>`).join('') : '';
+}
+$('spark').onclick = () => {
+  if (!cart.length) return toast('Корзина пуста', 1);
+  const list = parked();
+  list.push({ at: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }), cart, total: cartTotal() });
+  store.set('parked', JSON.stringify(list));
+  cart = []; saleOp = null; renderCart(); renderParked(); toast('Чек отложен');
+};
+$('parked').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const list = parked();
+  if (b.dataset.drop !== undefined) { if (!confirm('Удалить отложенный чек?')) return; list.splice(Number(b.dataset.drop), 1); }
+  if (b.dataset.back !== undefined) {
+    if (cart.length && !confirm('В корзине есть товары. Заменить их отложенным чеком?')) return;
+    cart = list.splice(Number(b.dataset.back), 1)[0].cart.filter(c => byCode[c.code]); saleOp = null; renderCart();
+  }
+  store.set('parked', JSON.stringify(list)); renderParked();
+};
+$('sscan').onclick = () => openScanner(code => { const p = findP(code); p ? addToCart(p) : toast('Товар с кодом ' + code + ' не найден', 1); });
+$('scode').onkeydown = e => { if (e.key === 'Enter') { const p = findP($('scode').value); p ? addToCart(p) : toast('Нет товара с таким кодом', 1); } };
+$('ssearch').onchange = () => { const p = byLabel[$('ssearch').value]; if (p) addToCart(p); };
+$('spay').onclick = e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  const p = btn.dataset.p;
+  pay = p; saleOp = null; document.querySelectorAll('#spay button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  updChange(); if (p === 'Наличные' && fineMouse()) $('sgot').focus();
+};
+$('sclear').onclick = () => { if (cart.length && confirm('Очистить корзину?')) { cart = []; saleOp = null; store.set('pendSale', ''); renderCart(); } };
+$('sgo').onclick = async () => {
+  if (!cart.length) return toast('Корзина пуста', 1);
+  for (const c of cart) {
+    const p = byCode[c.code];
+    if (!(Number(c.qty) > 0)) return toast('Укажите количество: ' + p.name, 1);
+    if (Number(c.qty) > p.stock) return toast('Не хватает «' + p.name + '»: остаток ' + p.stock, 1);
+  }
+  if (!pay) return toast('Выберите способ оплаты', 1);
+  const items = cart.map(c => ({ code: c.code, qty: Number(c.qty) }));
+  let total = cart.reduce((s, c) => s + Math.round(byCode[c.code].sell * Number(c.qty)), 0);
+  if (!saleOp) saleOp = newOp();
+  // запоминаем чек до ответа сервера — переживёт перезагрузку страницы
+  store.set('pendSale', JSON.stringify({ op: saleOp, cart, pay }));
+  $('sgo').disabled = true;
+  try {
+    let r;
+    try { r = await call('sell', saleOp, items, pay, total); }
+    catch (e) {
+      const m = /PRICE:(\d+)/.exec(e.message);
+      if (!m) throw e;
+      await load(); renderCart();
+      if (!confirm('Цена изменилась. Новый итог: ' + money(Number(m[1])) + '. Продать?')) { saleOp = null; store.set('pendSale', ''); return; }
+      saleOp = newOp(); store.set('pendSale', JSON.stringify({ op: saleOp, cart, pay }));
+      r = await call('sell', saleOp, items, pay, Number(m[1]));
+    }
+    saleDone(r);
+  } catch (e) { toast(e.message, 1); }
+  finally { $('sgo').disabled = false; }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'F9' && $('sale').classList.contains('on')) { e.preventDefault(); $('sgo').click(); }
+});
+function saleDone(r) {
+  toast((r.repeated ? 'Чек уже был проведён: №' : 'Чек №') + r.check + ' — ' + money(r.total) + (pay ? ', ' + pay : ''));
+  cart = []; pay = ''; saleOp = null; store.set('pendSale', ''); $('sgot').value = '';
+  document.querySelectorAll('#spay button').forEach(b => b.classList.remove('on'));
+  load().then(() => { renderCart(); loadDay(); });
+}
+// После перезагрузки: был ли проведён последний чек?
+async function checkPending() {
+  let p; try { p = JSON.parse(store.get('pendSale') || 'null'); } catch (e) {}
+  if (!p || !p.op) return;
+  try {
+    const r = await call('opStatus', p.op);
+    if (r) { pay = p.pay; saleDone(r); return; }
+    cart = (p.cart || []).filter(c => byCode[c.code]); pay = p.pay || ''; saleOp = p.op;
+    document.querySelectorAll('#spay button').forEach(b => b.classList.toggle('on', b.dataset.p === pay));
+    renderCart();
+    toast('Последний чек не был проведён — проверьте корзину и нажмите «Продать»', 1);
+  } catch (e) {}
+}
+async function loadDay() {
+  try {
+    const d = await call('todaySales');
+    $('sday').innerHTML = `<b>Сегодня${U && U.role === 'продавец' ? ' (ваши)' : ''}: ${money(d.total)}</b> · чеков ${d.checks}<br>
+      <span class="muted">Наличные ${money(d.byPay['Наличные'] || 0)} · Карта ${money(d.byPay['Карта'] || 0)} · Kaspi ${money(d.byPay['Kaspi'] || 0)}</span>` +
+      (d.returns ? `<br><span class="muted">Возвраты: −${money(d.returns)} (уже вычтены)</span>` : '') +
+      (d.profit != null ? `<br><span>Прибыль: <b>${money(d.profit)}</b></span>` : '') +
+      (d.losses ? ` <span class="muted">· списания и недостачи: ${money(d.losses)}</span>` : '');
+  } catch (e) {}
+}
+
+// ---------- Приход / расход ----------
+function setType(t) {
+  if (!isStaff()) t = 'Расход';
+  type = t;
+  $('tIn').classList.toggle('on', t === 'Приход'); $('tOut').classList.toggle('on', t === 'Расход');
+  $('mnoteL').textContent = t === 'Приход' ? 'Поставщик' : 'Причина списания (обязательно)';
+  $('mnote').placeholder = t === 'Приход' ? '' : 'брак, бой, хознужды…';
+  $('mgo').textContent = t === 'Приход' ? 'Провести приход' : 'Списать';
+  $('mpriceL').textContent = 'Цена закупки за ед. в этой партии, ₸';
+  $('mpriceL').style.display = $('mprice').style.display = $('msellBox').style.display = t === 'Приход' ? '' : 'none';
+  if (cur) { $('mprice').value = t === 'Приход' ? cur.buy : cur.sell; $('msell').value = cur.sell || ''; }
+  updSum();
+}
+$('tIn').onclick = () => setType('Приход');
+$('tOut').onclick = () => setType('Расход');
+
+function qtyLabel(unit) {
+  const u = String(unit).toLowerCase();
+  if (u === 'кг' || u === 'т') return 'Вес, ' + unit;
+  if (u === 'м') return 'Длина, м';
+  if (u === 'м²') return 'Площадь, м²';
+  if (u === 'м³' || u === 'л') return 'Объём, ' + unit;
+  return 'Количество, ' + unit;
+}
+function showCard(p) {
+  cur = p || null;
+  if (p) {
+    $('mcard').className = 'card';
+    $('mcard').innerHTML = `<b>${esc(p.name)}</b> <span class="muted">код ${esc(p.code)}</span><br><span class="${p.stock < p.min ? 'low' : 'muted'}">Остаток: ${p.stock} ${esc(p.unit)}</span>` +
+      `<br><span class="muted">${isStaff() ? 'Последняя закупка: ' + p.buy + ' ₸ · ' : ''}Продажа: ${p.sell} ₸</span>`;
+    $('mprice').value = type === 'Приход' ? p.buy : p.sell;
+    $('msell').value = p.sell || '';
+    $('mqtyL').textContent = qtyLabel(p.unit);
+  } else {
+    $('mcard').className = 'card muted';
+    $('mcard').textContent = $('mcode').value ? 'Товар с таким кодом не найден' : 'Отсканируйте код или выберите товар';
+    $('mqtyL').textContent = 'Количество';
+  }
+  updSum();
+}
+function updSum() {
+  const q = Number($('mqty').value), pr = Number($('mprice').value), sl = Number($('msell').value);
+  let t = cur && q > 0 ? (type === 'Приход' ? `Сумма: ${Math.round(q * pr).toLocaleString('ru-RU')} ₸ · ` : '') + `остаток после: ${+(type === 'Приход' ? cur.stock + q : cur.stock - q).toFixed(3)} ${cur.unit}` : '';
+  if (type === 'Приход' && pr > 0 && sl > 0) t += (t ? ' · ' : '') + `наценка ${Math.round((sl / pr - 1) * 100)}%`;
+  $('msum').textContent = t;
+  $('msum').className = type === 'Расход' && cur && q > cur.stock ? 'low' : 'muted';
+  if (type === 'Расход' && cur && q > cur.stock) $('msum').textContent = 'Больше, чем есть на складе (' + cur.stock + ' ' + cur.unit + ') — списать нельзя';
+}
+$('mqty').oninput = updSum; $('mprice').oninput = updSum; $('msell').oninput = updSum;
+$('mcode').oninput = () => { const p = findP($('mcode').value); showCard(p); $('msearch').value = p ? label(p) : ''; };
+$('msearch').onchange = () => { const p = byLabel[$('msearch').value]; if (p) { $('mcode').value = p.code; showCard(p); $('mqty').focus(); } };
+
+$('mgo').onclick = async () => {
+  if (!cur) return toast('Выберите товар', 1);
+  const q = Number($('mqty').value);
+  if (!(q > 0)) return toast('Укажите ' + $('mqtyL').textContent.split(',')[0].toLowerCase(), 1);
+  const buy = Number($('mprice').value) || 0, sellP = Number($('msell').value) || 0;
+  if (type === 'Приход' && !(buy > 0)) return toast('Укажите цену закупки этой партии', 1);
+  if (type === 'Приход' && !(sellP > 0)) return toast('Укажите цену продажи', 1);
+  if (type === 'Приход' && sellP < buy && !confirm('Цена продажи ниже закупки. Всё верно?')) return;
+  if (type === 'Расход' && q > cur.stock) return toast('Нельзя списать больше остатка (' + cur.stock + ' ' + cur.unit + '). Приход делает админ или кладовщик', 1);
+  if (type === 'Расход' && !$('mnote').value.trim()) return toast('Укажите причину списания', 1);
+  $('mgo').disabled = true;
+  try {
+    await call('addMovements', movOp, [{ code: cur.code, qty: q, price: buy, sell: sellP }], type, $('mnote').value.trim());
+    movOp = newOp();
+    toast((type === 'Приход' ? 'Приход проведён: ' : 'Списано: ') + cur.name + ' — ' + q + ' ' + cur.unit);
+    $('mqty').value = ''; $('mcode').value = ''; $('msearch').value = ''; showCard(null);
+    await load();
+  } catch (e) { toast(e.message, 1); }
+  $('mgo').disabled = false;
+};
+
+// ---------- По фото ----------
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    img.onerror = no;
+    img.src = URL.createObjectURL(file);
+  });
+}
+$('pfile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('pstatus').textContent = 'Распознаю текст…'; $('prows').innerHTML = ''; $('pfoot').style.display = 'none';
+  try {
+    rows = await call('ocrPhoto', await shrink(f));
+    $('pstatus').textContent = rows.length ? `Найдено строк: ${rows.length}. Проверьте товар, количество, цену закупки и продажи.` : 'Текст не распознан. Попробуйте фото ровнее и при хорошем свете.';
+    renderRows();
+  } catch (err) { $('pstatus').textContent = ''; toast(err.message, 1); }
+  e.target.value = '';
+};
+function renderRows() {
+  $('prows').innerHTML = rows.map((r, i) => {
+    const p = byCode[r.code];
+    return `<div class="item">
+      ${r.raw ? `<div class="raw">На фото: ${esc(r.raw)}</div>` : ''}
+      <div class="grid">
+        <input list="dl" data-i="${i}" data-f="prod" value="${esc(p ? label(p) : r.name)}" placeholder="Товар" aria-label="Товар">
+        <span class="muted" style="font-size:12px">Кол-во</span><span class="muted" style="font-size:12px">Закупка, ₸</span><span class="muted" style="font-size:12px">Продажа, ₸</span><span></span>
+        <input type="number" inputmode="decimal" step="any" data-i="${i}" data-f="qty" value="${esc(r.qty)}" placeholder="0" aria-label="Количество или вес">
+        <input type="number" inputmode="decimal" step="any" data-i="${i}" data-f="price" value="${esc(r.price)}" placeholder="0" aria-label="Цена закупки">
+        <input type="number" inputmode="decimal" step="any" data-i="${i}" data-f="sell" value="${esc(r.sell != null && r.sell !== '' ? r.sell : (p ? p.sell || '' : ''))}" placeholder="0" aria-label="Цена продажи">
+        <button class="del" data-del="${i}" aria-label="Удалить строку">×</button>
+      </div>
+      <span class="tag" id="tag${i}"></span>
+      <label class="newchk" id="nc${i}" style="display:none;margin:6px 0 0;font-size:14px;color:#1E293B"><input type="checkbox" data-i="${i}" data-f="create" ${r.create ? 'checked' : ''} style="width:auto;height:auto;margin-right:6px">Создать новый товар</label>
+    </div>`;
+  }).join('');
+  rows.forEach((_, i) => updTag(i));
+  $('pfoot').style.display = rows.length ? 'block' : 'none';
+}
+function updTag(i) {
+  const v = document.querySelector(`[data-i="${i}"][data-f="prod"]`).value;
+  const p = findP(v), t = $('tag' + i);
+  t.className = 'tag ' + (p ? 'ok' : 'new');
+  t.textContent = p ? 'Есть в базе, код ' + p.code + ', ед.: ' + p.unit : (v.trim() ? 'Нет в базе — выберите из списка или отметьте «Создать новый»' : 'Укажите товар');
+  $('nc' + i).style.display = !p && v.trim() ? 'block' : 'none';
+}
+$('prows').oninput = e => { const i = e.target.dataset.i; if (i !== undefined && e.target.dataset.f === 'prod') updTag(i); };
+$('prows').onclick = e => { const i = e.target.dataset.del; if (i === undefined) return; collect(); rows.splice(Number(i), 1); renderRows(); };
+function collect() {
+  rows = rows.map((r, i) => ({
+    raw: r.raw,
+    name: document.querySelector(`[data-i="${i}"][data-f="prod"]`).value.trim(),
+    qty: document.querySelector(`[data-i="${i}"][data-f="qty"]`).value,
+    price: document.querySelector(`[data-i="${i}"][data-f="price"]`).value,
+    sell: document.querySelector(`[data-i="${i}"][data-f="sell"]`).value,
+    create: document.querySelector(`[data-i="${i}"][data-f="create"]`).checked
+  }));
+}
+$('padd').onclick = () => { collect(); rows.push({ raw: '', name: '', qty: '', price: '', sell: '' }); renderRows(); };
+$('psave').onclick = async () => {
+  collect();
+  const items = [];
+  for (const r of rows) {
+    if (!r.name) return toast('В одной из строк не указан товар', 1);
+    if (!(Number(r.qty) > 0)) return toast('Нет количества: ' + r.name, 1);
+    if (!(Number(r.price) > 0)) return toast('Нет цены закупки: ' + r.name, 1);
+    if (!(Number(r.sell) > 0)) return toast('Нет цены продажи: ' + r.name, 1);
+    const p = findP(r.name);
+    const pr = Number(r.price), sl = Number(r.sell);
+    if (!p && !r.create) return toast('«' + r.name + '»: выберите товар из списка или отметьте «Создать новый»', 1);
+    items.push(p ? { code: p.code, qty: Number(r.qty), price: pr, sell: sl }
+                 : { code: '', name: r.name, qty: Number(r.qty), price: pr, sell: sl, unit: 'шт', create: true });
+  }
+  $('psave').disabled = true;
+  try {
+    const r = await call('saveImport', photoOp, items, $('psup').value.trim());
+    photoOp = newOp();
+    toast(`Внесено строк: ${r.rows}, новых товаров: ${r.created}`);
+    rows = []; renderRows(); $('pstatus').textContent = '';
+    await load();
+  } catch (e) { toast(e.message, 1); }
+  $('psave').disabled = false;
+};
+
+// ---------- Возврат ----------
+let rc = null, rpay = '';
+$('rfind').onclick = async () => {
+  const n = $('rcheck').value.trim(); if (!n) return toast('Введите номер чека', 1);
+  $('rfind').disabled = true;
+  try {
+    rc = await call('getCheck', Number(n)); retOp = newOp(); rpay = '';
+    document.querySelectorAll('#rpay button').forEach(b => b.classList.remove('on'));
+    $('rinfo').innerHTML = `<b>Чек №${rc.check}</b> · ${esc(rc.date)} · ${esc(rc.seller)} · ${esc(rc.pay)} · ${money(rc.total)}`;
+    $('rlines').innerHTML = rc.lines.map((l, i) => `<div class="cl">
+      <div class="top"><b>${esc(l.name)}</b><span>${l.price} ₸ / ${esc(l.unit)}</span></div>
+      <div class="muted">продано ${l.qty} · уже вернули ${l.returned} · можно вернуть <b>${l.left}</b> ${esc(l.unit)}</div>
+      <div class="ctl" style="grid-template-columns:1fr 100px 110px">
+        <span class="muted">Вернуть</span>
+        <input type="number" inputmode="decimal" step="any" min="0" data-r="${i}" value="0" ${l.left > 0 ? '' : 'disabled'} aria-label="Сколько вернуть">
+        <select data-s="${i}" aria-label="Состояние" style="height:44px"><option value="годный">годный</option><option value="брак">брак</option></select>
+      </div></div>`).join('');
+    $('rfoot').style.display = 'block'; updRet();
+  } catch (e) { toast(e.message, 1); $('rlines').innerHTML = ''; $('rfoot').style.display = 'none'; }
+  $('rfind').disabled = false;
+};
+$('rcheck').onkeydown = e => { if (e.key === 'Enter') $('rfind').click(); };
+function retItems() {
+  return rc.lines.map((l, i) => ({ code: l.code, qty: Number(document.querySelector(`[data-r="${i}"]`).value) || 0,
+    state: document.querySelector(`[data-s="${i}"]`).value, l })).filter(x => x.qty > 0);
+}
+function updRet() { $('rtotal').textContent = money(retItems().reduce((s, x) => s + x.l.price * x.qty, 0)); retOp = newOp(); }
+$('rlines').oninput = updRet; $('rlines').onchange = updRet;
+$('rpay').onclick = e => { const p = e.target.dataset.p; if (!p) return; rpay = p; document.querySelectorAll('#rpay button').forEach(b => b.classList.toggle('on', b.dataset.p === p)); };
+$('rgo').onclick = async () => {
+  if (!rc) return;
+  const its = retItems();
+  if (!its.length) return toast('Укажите, сколько возвращают', 1);
+  for (const x of its) if (x.qty > x.l.left) return toast('«' + x.l.name + '»: можно вернуть не больше ' + x.l.left, 1);
+  if (!rpay) return toast('Выберите, как вернули деньги', 1);
+  if (!confirm('Вернуть покупателю ' + $('rtotal').textContent + ' (' + rpay + ')?')) return;
+  $('rgo').disabled = true;
+  try {
+    const r = await call('returnSale', retOp, rc.check, its.map(x => ({ code: x.code, qty: x.qty, state: x.state })), rpay);
+    retOp = newOp();
+    toast('Возврат оформлен: ' + money(r.refund) + ', ' + rpay);
+    $('rlines').innerHTML = ''; $('rfoot').style.display = 'none'; $('rinfo').textContent = ''; $('rcheck').value = ''; rc = null;
+    load(); loadDay();
+  } catch (e) { toast(e.message, 1); }
+  $('rgo').disabled = false;
+};
+
+// ---------- Переучёт ----------
+let ip = null, iseen = 0;
+function showInv(p) {
+  ip = p || null; invOp = newOp();
+  if (!p) { $('icard').className = 'card muted'; $('icard').textContent = $('icode').value ? 'Товар с таким кодом не найден' : 'Отсканируйте товар, посчитайте и введите, сколько есть на самом деле'; $('idiff').textContent = ''; return; }
+  iseen = p.stock;
+  $('icard').className = 'card';
+  $('icard').innerHTML = `<b>${esc(p.name)}</b> <span class="muted">код ${esc(p.code)}</span><br>По учёту: <b>${p.stock} ${esc(p.unit)}</b>`;
+  $('ifactL').textContent = 'Фактически, ' + p.unit;
+  $('ifact').value = ''; $('ifact').focus(); updInv();
+}
+function updInv() {
+  if (!ip || $('ifact').value === '') { $('idiff').textContent = ''; return; }
+  const d = +(Number($('ifact').value) - iseen).toFixed(3);
+  $('idiff').innerHTML = d === 0 ? 'Совпадает с учётом' : d < 0 ? `<span class="low">Недостача ${-d} ${esc(ip.unit)}</span> — будет списана` : `Излишек ${d} ${esc(ip.unit)} — будет оприходован по последней закупке`;
+}
+$('ifact').oninput = () => { invOp = newOp(); updInv(); };
+$('iscan').onclick = () => openScanner(code => { const p = findP(code); $('icode').value = p ? p.code : code; showInv(p); });
+$('icode').onkeydown = e => { if (e.key === 'Enter') { const p = findP($('icode').value); showInv(p); } };
+$('isearch').onchange = () => { const p = byLabel[$('isearch').value]; if (p) { $('icode').value = p.code; showInv(p); } };
+$('igo').onclick = async () => {
+  if (!ip) return toast('Выберите товар', 1);
+  if ($('ifact').value === '' || Number($('ifact').value) < 0) return toast('Введите фактическое количество (можно 0)', 1);
+  const f = Number($('ifact').value);
+  if (f !== iseen && !$('ireason').value.trim()) return toast('Укажите причину расхождения', 1);
+  $('igo').disabled = true;
+  try {
+    const r = await call('inventory', invOp, ip.code, iseen, f, $('ireason').value.trim());
+    invOp = newOp();
+    const msg = r.diff === 0 ? 'совпадает' : r.diff < 0 ? 'недостача ' + (-r.diff) + ' ' + r.unit : 'излишек ' + r.diff + ' ' + r.unit;
+    $('idone').insertAdjacentHTML('afterbegin', `<div class="cl"><b>${esc(ip.name)}</b> — ${esc(msg)}</div>`);
+    toast('Сохранено: ' + ip.name + ' — ' + msg);
+    $('icode').value = ''; $('isearch').value = ''; $('ifact').value = ''; $('ireason').value = '';
+    await load(); showInv(null); loadDay();
+  } catch (e) {
+    toast(e.message, 1);
+    if (/изменился/.test(e.message)) { await load(); showInv(byCode[ip.code]); }
+  }
+  $('igo').disabled = false;
+};
+
+
+// ---------- Отчёты: скачивание в Excel ----------
+const REP = [
+  ['products', 'Товары и остатки', 'все товары, цены, остатки' , false, false],
+  ['order', 'К заказу', 'что ниже минимума, последний поставщик и цена', true, false],
+  ['sales', 'Продажи (чеки)', 'каждый чек', true, true],
+  ['byitem', 'Продажи по товарам', 'сколько продано каждого товара и прибыль', true, true],
+  ['movements', 'Движения', 'все приходы и расходы', true, true],
+  ['batches', 'Партии на складе', 'что осталось и по какой цене закупки', true, false],
+  ['returns', 'Возвраты', 'возвраты покупателей', true, true],
+  ['inventory', 'Переучёт', 'результаты пересчётов', true, true],
+  ['log', 'Журнал изменений', 'кто менял цены, товары, остатки', 'admin', true]
+];
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function setPeriod(k) {
+  const n = new Date(); let a = new Date(n), b = new Date(n);
+  if (k === 'week') a.setDate(n.getDate() - 6);
+  if (k === 'month') a = new Date(n.getFullYear(), n.getMonth(), 1);
+  if (k === 'prev') { a = new Date(n.getFullYear(), n.getMonth() - 1, 1); b = new Date(n.getFullYear(), n.getMonth(), 0); }
+  $('dfrom').value = ymd(a); $('dto').value = ymd(b);
+}
+document.querySelectorAll('.pp').forEach(b => b.onclick = () => setPeriod(b.dataset.per));
+setPeriod('month');
+function renderReports() {
+  $('replist').innerHTML = REP.filter(r => r[3] === false || (r[3] === 'admin' ? U && U.role === 'админ' : isStaff()))
+    .map(r => `<div class="rp"><span><b>${r[1]}</b><br><span class="muted">${r[2]}${r[4] ? ' · за период' : ''}</span></span><button data-rep="${r[0]}">Скачать</button></div>`).join('');
+}
+$('replist').onclick = async e => {
+  const k = e.target.dataset.rep; if (!k) return;
+  const per = REP.find(r => r[0] === k)[4];
+  if (per && $('dfrom').value > $('dto').value) return toast('Дата «С» позже даты «По»', 1);
+  e.target.disabled = true; e.target.textContent = '…';
+  try {
+    const d = await call('exportData', k, $('dfrom').value, $('dto').value);
+    const name = d.title + (per ? ' ' + $('dfrom').value + '_' + $('dto').value : ' ' + ymd(new Date()));
+    if (!d.rows.length) toast('За этот период данных нет — файл будет только с заголовками');
+    download(d, name);
+  } catch (err) { toast(err.message, 1); }
+  e.target.disabled = false; e.target.textContent = 'Скачать';
+};
+function download(d, name) {
+  const data = [d.head].concat(d.rows);
+  if (typeof XLSX !== 'undefined') {
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    ws['!cols'] = d.head.map((h, i) => ({ wch: Math.min(45, Math.max(String(h).length, ...d.rows.slice(0, 200).map(r => String(r[i] ?? '').length)) + 2) }));
+    ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: data.length - 1, c: d.head.length - 1 } }) };
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, d.title.slice(0, 31));
+    XLSX.writeFile(wb, name.replace(/[\\/:*?"<>|]/g, '') + '.xlsx');
+  } else { // запасной вариант — CSV, открывается в Excel
+    const csv = '\ufeff' + data.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = name + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  }
+}
+
+// ---------- Товары ----------
+function filtered() {
+  const q = $('qs').value.trim().toLowerCase();
+  return P.filter(p => !q || p.code.includes(q) || p.barcode.includes(q) || p.name.toLowerCase().includes(q)).slice(0, 100);
+}
+const wide = () => window.innerWidth >= 760;
+const fineMouse = () => window.matchMedia('(pointer: fine)').matches;
+let rsz; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(renderList, 200); });
+let sel = new Set();
+function renderList() {
+  const st = isStaff(), list = filtered();
+  const box = p => st ? `<input type="checkbox" class="chkb" data-sel="${esc(p.code)}" ${sel.has(p.code) ? 'checked' : ''} aria-label="Отметить ${esc(p.name)}">` : '';
+  const back = p => st && !p.active ? ` <button class="pk-back" data-back="${esc(p.code)}" style="height:30px;border:1px solid #CBD5E1;background:#fff;border-radius:8px;font-size:13px">Вернуть в продажу</button>` : '';
+  if (wide()) {
+    $('plist').innerHTML = list.length ? `<table class="ptab"><thead><tr>${st ? '<th style="width:36px"></th>' : ''}<th>Код</th><th>Название</th><th>Категория</th>${st ? '<th class="n">Закупка, ₸</th>' : ''}<th class="n">Продажа, ₸</th><th class="n">Остаток</th><th class="n">Мин.</th></tr></thead><tbody>` +
+      list.map(p => `<tr class="${p.stock < p.min ? 'lowr' : ''}">${st ? `<td>${box(p)}</td>` : ''}<td style="color:#2563EB;font-weight:700">${esc(p.code)}</td>
+        <td>${esc(p.name)}${p.active ? '' : ' <span class="tag new">скрыт</span>' + back(p)}${p.barcode ? `<br><span class="muted">${esc(p.barcode)}</span>` : ''}</td>
+        <td>${esc(p.cat)}</td>${st ? `<td class="n">${p.buy}</td>` : ''}<td class="n">${p.sell}</td>
+        <td class="n ${p.stock < p.min ? 'low' : ''}">${p.stock} ${esc(p.unit)}</td><td class="n">${p.min}</td></tr>`).join('') + '</tbody></table>'
+      : '<div class="muted" style="padding:12px">Товаров нет</div>';
+  } else {
+    $('plist').innerHTML = list.map(p => `<div class="prod">
+      ${box(p)}<span class="c">${esc(p.code)}</span>
+      <span style="flex:1">${esc(p.name)}${p.active ? '' : ' <span class="tag new">скрыт</span>' + back(p)}<br><span class="muted">${p.cat ? esc(p.cat) + ' · ' : ''}${p.sell} ₸ / ${esc(p.unit)}</span></span>
+      <span class="${p.stock < p.min ? 'low' : ''}" style="text-align:right">${p.stock}<br><span class="muted">${esc(p.unit)}</span></span>
+    </div>`).join('') || '<div class="muted" style="padding:12px">Товаров нет</div>';
+  }
+  updSel();
+}
+function updSel() {
+  $('selInfo').textContent = sel.size ? 'Отмечено: ' + sel.size : 'Отметьте ненужные товары, чтобы удалить их';
+  $('selDel').disabled = !sel.size;
+}
+$('plist').onchange = e => { const c = e.target.dataset.sel; if (c === undefined) return; e.target.checked ? sel.add(c) : sel.delete(c); updSel(); };
+$('plist').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.back === undefined) return;
+  b.disabled = true;
+  try { await call('restoreProduct', b.dataset.back); toast('Товар снова в продаже'); await load(); } catch (err) { toast(err.message, 1); b.disabled = false; }
+};
+$('selAll').onclick = () => { const l = filtered(); const all = l.every(p => sel.has(p.code)); l.forEach(p => all ? sel.delete(p.code) : sel.add(p.code)); renderList(); };
+$('selDel').onclick = async () => {
+  if (!sel.size) return;
+  if (!confirm('Удалить отмеченные товары: ' + sel.size + '?\nТовары с историей продаж и приходов будут скрыты (отчёты сохранятся). Товары с остатком не удаляются.')) return;
+  $('selDel').disabled = true;
+  try {
+    const r = await call('deleteProducts', [...sel]);
+    sel = new Set();
+    toast('Удалено: ' + r.deleted + ', скрыто: ' + r.hidden + (r.kept.length ? '. Не удалены (есть остаток): ' + r.kept.length : ''), r.kept.length > 0);
+    await load();
+  } catch (err) { toast(err.message, 1); }
+  updSel();
+};
+$('qs').oninput = renderList;
+
+// QR-этикетки: в QR зашит код товара
+$('plab').onclick = () => {
+  const list = filtered();
+  if (!list.length) return toast('Нет товаров для печати', 1);
+  if (typeof qrcode === 'undefined') return toast('Генератор QR не загрузился', 1);
+  $('labels').innerHTML = list.map(p => {
+    const q = qrcode(0, 'M'); q.addData(p.code); q.make();
+    return `<div class="lab">${q.createSvgTag({ cellSize: 3, margin: 0 })}<b>${esc(p.code)}</b><span>${esc(p.name)}</span><span>${p.sell} ₸ / ${esc(p.unit)}</span></div>`;
+  }).join('');
+  setTimeout(() => window.print(), 100);
+};
+
+$('ngo').onclick = async () => {
+  const p = { name: $('nname').value, cat: $('ncat').value.trim(), unit: $('nunit').value,
+    buy: $('nbuy').value, sell: $('nsell').value, stock: $('nstock').value, min: $('nmin').value, barcode: $('nbar').value };
+  if (!p.name.trim()) return toast('Введите название', 1);
+  $('ngo').disabled = true;
+  try {
+    const code = await call('addProduct', p);
+    toast('Товар создан. Код: ' + code);
+    ['nname','nbuy','nsell','nstock','nmin','nbar'].forEach(id => $(id).value = '');
+    await load();
+  } catch (e) { toast(e.message, 1); }
+  $('ngo').disabled = false;
+};
+</script>
+</body>
+</html>
